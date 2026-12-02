@@ -45,6 +45,7 @@ _find_upward() {
 _get_claude_context() {
     local content=""
     _find_upward .claude-account
+    CLAUDE_ACTIVE_MARKER="$REPLY"   # the .claude-account file found, or "" for none
     # read trims surrounding whitespace; strip a CRLF file's \r too
     [[ -n "$REPLY" ]] && read -r content < "$REPLY"
     content="${content%$'\r'}"
@@ -67,6 +68,12 @@ claude() {
     _get_claude_context
     if [[ -n "$CLAUDE_ACTIVE_PATH" ]]; then
         CLAUDE_CONFIG_DIR="$CLAUDE_ACTIVE_PATH" command claude "$@"
+    elif [[ -z "$CLAUDE_ACTIVE_MARKER" && "${CLAUDE_CONFIG_KEEP:-}" == 1 \
+            && "$(declare -p CLAUDE_CONFIG_DIR 2>/dev/null)" == "declare -x"* ]]; then
+        # No .claude-account above this folder, and the caller asked to keep its config dir,
+        # as a script does for a temp folder outside every marked tree. Without the ask, no
+        # file still means work, also under a Claude session that exported another dir.
+        command claude "$@"
     else
         (unset CLAUDE_CONFIG_DIR; command claude "$@")
     fi
