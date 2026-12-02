@@ -27,11 +27,11 @@ function Get-ClaudeConfigContext {
     if ($file -and "$(Get-Content -LiteralPath $file -First 1)".Trim() -eq 'personal') { $account = 'personal' }
 
     if ($account -eq 'personal') {
-        @{ Path = "$HOME\.claude-personal"; Type = 'Personal'; Color = 'Cyan' }
+        @{ Path = "$HOME\.claude-personal"; Type = 'Personal'; Color = 'Cyan'; Marker = $file }
     } else {
         # $null = leave CLAUDE_CONFIG_DIR unset so Claude uses its defaults
         # (~/.claude and ~/.claude.json)
-        @{ Path = $null; Type = 'Work'; Color = 'Green' }
+        @{ Path = $null; Type = 'Work'; Color = 'Green'; Marker = $file }
     }
 }
 
@@ -39,7 +39,12 @@ function Get-ClaudeConfigContext {
 function claude {
     $config = Get-ClaudeConfigContext
     $saved = $env:CLAUDE_CONFIG_DIR
-    $env:CLAUDE_CONFIG_DIR = $config.Path   # $null removes the variable
+    # No .claude-account above this folder, and the caller asked to keep its config dir, as a
+    # script does for a temp folder outside every marked tree: leave it. Without the ask, no
+    # file still means work, also under a Claude session that set another dir.
+    if (-not ($config.Marker -eq $null -and $env:CLAUDE_CONFIG_KEEP -eq '1' -and $env:CLAUDE_CONFIG_DIR)) {
+        $env:CLAUDE_CONFIG_DIR = $config.Path   # $null removes the variable
+    }
     try {
         # claude.exe (native install) or claude.cmd (npm), whichever is on PATH
         & (Get-Command claude -CommandType Application | Select-Object -First 1) @args

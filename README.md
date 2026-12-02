@@ -4,11 +4,11 @@ Picks the Claude Code account and `GH_TOKEN` per folder, in PowerShell 7 and Git
 
 - The nearest `.claude-account` file in the current folder or an ancestor decides the account.
   `personal` runs `claude` with `CLAUDE_CONFIG_DIR=~/.claude-personal`; anything else, or no
-  file, leaves `CLAUDE_CONFIG_DIR` unset so Claude uses its default `~/.claude` (work). In Git
-  Bash, a caller that exports `CLAUDE_CONFIG_KEEP=1` beside its `CLAUDE_CONFIG_DIR` keeps that
-  dir in a folder with no file above it, as a script does for a temp folder. Without the keep,
-  no file still means work, also under a Claude session that exported another dir; a file
-  saying anything but `personal` unsets it either way.
+  file, leaves `CLAUDE_CONFIG_DIR` unset so Claude uses its default `~/.claude` (work). In
+  both shells' `claude` wrappers, a caller that exports `CLAUDE_CONFIG_KEEP=1` beside its
+  `CLAUDE_CONFIG_DIR` keeps that dir in a folder with no file above it, as a script does for a
+  temp folder. Without the keep, no file still means work, also under a Claude session that
+  exported another dir; a file saying anything but `personal` unsets it either way.
 - The nearest `.gh-token` file sets `GH_TOKEN` before each prompt, and clears it where there is
   none.
 - A linked git worktree continues the search from its main checkout, so a worktree created
